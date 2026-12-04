@@ -68,7 +68,7 @@ fn make_days_rs() {
         current = current.parent().unwrap();
         parents_to_crate_root += 1;
     }
-    let relative_days_dir = PathBuf::from("../".repeat(parents_to_crate_root - 1))
+    let relative_days_dir = PathBuf::from(format!("..{}", std::path::MAIN_SEPARATOR_STR).repeat(parents_to_crate_root - 1))
         .join("src")
         .join("days");
     let mod_conts = all_days.iter().fold(String::new(), |acc: String, x| {
@@ -76,7 +76,9 @@ fn make_days_rs() {
             "#[path = \"{path}\"]\npub mod day{x};\n",
             path = relative_days_dir
                 .join(format!("day{x}.rs"))
-                .to_string_lossy() //"pub mod day{x} {{ include!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/src/days/day{x}.rs\")); }}\n"
+                .to_string_lossy()
+                .escape_debug()
+                .to_string()
         )
     }) + MODULE_PRE
         + &all_days.iter().fold(String::new(), |acc, x| {
